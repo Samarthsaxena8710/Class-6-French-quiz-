@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Class 6 French Quiz</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f4f7fa; color: #333; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h1, h2, h3 { text-align: center; margin: 20px 0; color: #2c3e50; }
+    .hidden { display: none; }
+    label { display: block; margin: 15px 0 5px; font-weight: 600; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+    button { background: #3498db; color: white; padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
+    button:hover { background: #2980b9; }
+    .question { margin: 25px 0; padding: 15px; background: #f9f9f9; border-radius: 8px; }
+    .options label { display: flex; align-items: center; margin: 8px 0; }
+    .options input { width: auto; margin-right: 10px; }
+    .result-item { padding: 12px; margin: 8px 0; background: #e8f4fc; border-left: 4px solid #3498db; border-radius: 4px; }
+    .history-list { max-height: 300px; overflow-y: auto; margin-top: 15px; }
+    footer { text-align: center; margin-top: 30px; color: #7f8c8d; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HOME PAGE -->
+    <div id="home-page">
+      <h1>🇫🇷 Class 6 French Quiz</h1>
+      <p>Welcome! Test your knowledge of basic French vocabulary, greetings, and phrases. Fill in your details to begin.</p>
+      <form id="student-form">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" required placeholder="e.g., Ananya Sharma" />
+
+        <label for="class">Class</label>
+        <select id="class" required>
+          <option value="">-- Select --</option>
+          <option value="6">6</option>
+        </select>
+
+        <label for="section">Section</label>
+        <input type="text" id="section" required placeholder="e.g., A, B, C" maxlength="2" />
+
+        <button type="submit">Start Quiz</button>
+      </form>
+    </div>
+
+    <!-- QUIZ PAGE -->
+    <div id="quiz-page" class="hidden">
+      <h2>French Quiz</h2>
+      <div id="quiz-container"></div>
+      <button id="submit-btn">Submit Quiz</button>
+    </div>
+
+    <!-- RESULTS PAGE -->
+    <div id="results-page" class="hidden">
+      <h2>Quiz Results</h2>
+      <p><strong>Student:</strong> <span id="result-name"></span></p>
+      <p><strong>Class:</strong> <span id="result-class"></span></p>
+      <p><strong>Section:</strong> <span id="result-section"></span></p>
+      <p><strong>Score:</strong> <span id="result-score"></span></p>
+      <h3>Review Your Answers</h3>
+      <div id="review-answers"></div>
+
+      <h3>Quiz Results History</h3>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <footer>
+    Made for Class 6 French Students | Share your result link to view history anywhere!
+  </footer>
+
+  <script>
+    // ======================
+    // QUIZ QUESTIONS (40)
+    // ======================
+    const quizQuestions = [
+      { q: "Bonjour means:", a: ["Goodbye", "Hello", "Thank you", "Sorry"], correct: 1 },
+      { q: "Au revoir means:", a: ["Hello", "Good night", "Goodbye", "Please"], correct: 2 },
+      { q: "Merci means:", a: ["Sorry", "Thank you", "Yes", "No"], correct: 1 },
+      { q: "S'il vous plaît means:", a: ["Thank you", "Excuse me", "Please", "Good morning"], correct: 2 },
+      { q: "Oui means:", a: ["No", "Maybe", "Yes", "Hello"], correct: 2 },
+      { q: "Non means:", a: ["Yes", "No", "Good", "Bad"], correct: 1 },
+      { q: "Comment t'appelles-tu?", a: ["How are you?", "What is your name?", "Where are you?", "How old are you?"], correct: 1 },
+      { q: "Je m'appelle means:", a: ["My name is", "I am fine", "I live in", "I like"], correct: 0 },
+      { q: "Ça va? means:", a: ["What's this?", "How are you?", "Where is it?", "Who is that?"], correct: 1 },
+      { q: "Je vais bien means:", a: ["I am hungry", "I am fine", "I am tired", "I am happy"], correct: 1 },
+      { q: "Le chat means:", a: ["The dog", "The bird", "The cat", "The fish"], correct: 2 },
+      { q: "Le chien means:", a: ["The horse", "The cat", "The dog", "The cow"], correct: 2 },
+      { q: "La maison means:", a: ["The house", "The school", "The car", "The tree"], correct: 0 },
+      { q: "L'école means:", a: ["The park", "The school", "The shop", "The home"], correct: 1 },
+      { q: "Le livre means:", a: ["The pen", "The book", "The bag", "The desk"], correct: 1 },
+      { q: "Le stylo means:", a: ["The pencil", "The ruler", "The eraser", "The pen"], correct: 3 },
+      { q: "La pomme means:", a: ["The banana", "The orange", "The apple", "The grape"], correct: 2 },
+      { q: "Le lait means:", a: ["Water", "Juice", "Milk", "Tea"], correct: 2 },
+      { q: "Je t'aime means:", a: ["I like you", "I love you", "I miss you", "I need you"], correct: 1 },
+      { q: "Bonsoir means:", a: ["Good morning", "Good afternoon", "Good evening", "Good night"], correct: 2 },
+      { q: "Bonne nuit means:", a: ["Good evening", "Good night", "Goodbye", "Good luck"], correct: 1 },
+      { q: "Combien de ans as-tu?", a: ["How are you?", "What is your name?", "How old are you?", "Where do you live?"], correct: 2 },
+      { q: "J'ai douze ans means:", a: ["I am 10 years old", "I am 11 years old", "I am 12 years old", "I am 13 years old"], correct: 2 },
+      { q: "Le frère means:", a: ["The sister", "The father", "The brother", "The mother"], correct: 2 },
+      { q: "La sœur means:", a: ["The brother", "The sister", "The cousin", "The friend"], correct: 1 },
+      { q: "Le père means:", a: ["The father", "The mother", "The uncle", "The son"], correct: 0 },
+      { q: "La mère means:", a: ["The aunt", "The mother", "The grandmother", "The daughter"], correct: 1 },
+      { q: "Le garçon means:", a: ["The girl", "The boy", "The man", "The child"], correct: 1 },
+      { q: "La fille means:", a: ["The woman", "The baby", "The girl", "The teacher"], correct: 2 },
+      { q: "Le crayon means:", a: ["The pen", "The pencil", "The marker", "The notebook"], correct: 1 },
+      { q: "La chaise means:", a: ["The table", "The chair", "The door", "The window"], correct: 1 },
+      { q: "La porte means:", a: ["The wall", "The roof", "The door", "The floor"], correct: 2 },
+      { q: "Le jardin means:", a: ["The garden", "The park", "The forest", "The field"], correct: 0 },
+      { q: "Le soleil means:", a: ["The moon", "The star", "The sun", "The cloud"], correct: 2 },
+      { q: "La lune means:", a: ["The sun", "The planet", "The sky", "The moon"], correct: 3 },
+      { q: "Le pain means:", a: ["The cheese", "The butter", "The bread", "The egg"], correct: 2 },
+      { q: "Le fromage means:", a: ["The milk", "The cheese", "The yogurt", "The meat"], correct: 1 },
+      { q: "L'eau means:", a: ["Juice", "Wine", "Milk", "Water"], correct: 3 },
+      { q: "Le matin means:", a: ["The night", "The morning", "The evening", "The afternoon"], correct: 1 },
+      { q: "Le soir means:", a: ["The morning", "The afternoon", "The evening", "The night"], correct: 2 }
+    ];
+
+    // DOM Elements
+    const homePage = document.getElementById('home-page');
+    const quizPage = document.getElementById('quiz-page');
+    const resultsPage = document.getElementById('results-page');
+    const quizContainer = document.getElementById('quiz-container');
+    const submitBtn = document.getElementById('submit-btn');
+    const studentForm = document.getElementById('student-form');
+
+    let studentInfo = {};
+    let currentQuizQuestions = [];
+
+    // ======================
+    // UTILS
+    // ======================
+    function shuffleArray(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function getUrlParam(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    function encodeData(data) {
+      return btoa(encodeURIComponent(JSON.stringify(data)));
+    }
+
+    function decodeData(str) {
+      try {
+        return JSON.parse(decodeURIComponent(atob(str)));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // ======================
+    // START QUIZ
+    // ======================
+    studentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      studentInfo = {
+        name: document.getElementById('name').value.trim(),
+        class: document.getElementById('class').value,
+        section: document.getElementById('section').value.trim().toUpperCase()
+      };
+
+      // Randomize 40 questions (no repetition in one attempt)
+      currentQuizQuestions = shuffleArray(quizQuestions).slice(0, 40);
+
+      renderQuiz();
+      homePage.classList.add('hidden');
+      quizPage.classList.remove('hidden');
+    });
+
+    function renderQuiz() {
+      quizContainer.innerHTML = '';
+      currentQuizQuestions.forEach((q, i) => {
+        const shuffledOptions = shuffleArray([...q.a]);
+        const correctIndex = shuffledOptions.indexOf(q.a[q.correct]);
+
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question';
+        questionDiv.innerHTML = `
+          <h3>Q${i + 1}: ${q.q}</h3>
+          <div class="options">
+            ${shuffledOptions.map((opt, idx) => `
+              <label>
+                <input type="radio" name="q${i}" value="${idx}" required>
+                ${opt}
+              </label>
+            `).join('')}
+            <input type="hidden" id="correct-${i}" value="${correctIndex}">
+          </div>
+        `;
+        quizContainer.appendChild(questionDiv);
+      });
+    }
+
+    // ======================
+    // SUBMIT QUIZ
+    // ======================
+    submitBtn.addEventListener('click', () => {
+      const formData = new FormData(studentForm);
+      const answers = [];
+      let score = 0;
+
+      currentQuizQuestions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const correctIndex = parseInt(document.getElementById(`correct-${i}`).value);
+        const answered = selected ? parseInt(selected.value) : -1;
+        const isCorrect = answered === correctIndex;
+        if (isCorrect) score++;
+        answers.push({
+          question: q.q,
+          selected: selected ? q.a[q.a.indexOf(shuffleArray(q.a)[answered])] : 'Not answered',
+          correct: q.a[q.correct],
+          isCorrect
+        });
+      });
+
+      const resultData = {
+        student: studentInfo,
+        score: score,
+        total: currentQuizQuestions.length,
+        answers: answers,
+        date: new Date().toISOString()
+      };
+
+      // Save to localStorage history
+      let history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+      history.push(resultData);
+      if (history.length > 5) history = history.slice(-5);
+      localStorage.setItem('quizHistory', JSON.stringify(history));
+
+      // Encode in URL
+      const encoded = encodeData(resultData);
+      const newUrl = `${window.location.origin}${window.location.pathname}?result=${encoded}`;
+      window.history.pushState({}, '', newUrl);
+
+      showResults(resultData);
+    });
+
+    function showResults(data) {
+      document.getElementById('result-name').textContent = data.student.name;
+      document.getElementById('result-class').textContent = data.student.class;
+      document.getElementById('result-section').textContent = data.student.section;
+      document.getElementById('result-score').textContent = `${data.score} / ${data.total}`;
+
+      const reviewDiv = document.getElementById('review-answers');
+      reviewDiv.innerHTML = data.answers.map((a, i) => `
+        <div class="result-item">
+          <strong>Q${i + 1}:</strong> ${a.question}<br>
+          Your answer: ${a.selected} ${a.isCorrect ? '✅' : `❌ (Correct: ${a.correct})`}
+        </div>
+      `).join('');
+
+      // Show history
+      const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+      const historyList = document.getElementById('history-list');
+      historyList.innerHTML = history.length
+        ? history.map((h, i) => `
+            <div class="result-item">
+              <strong>${h.student.name} (${h.student.class}-${h.student.section})</strong><br>
+              Score: ${h.score}/${h.total} • ${new Date(h.date).toLocaleDateString()}
+            </div>
+          `).join('')
+        : '<p>No previous attempts on this device.</p>';
+
+      quizPage.classList.add('hidden');
+      resultsPage.classList.remove('hidden');
+    }
+
+    // ======================
+    // LOAD ON START
+    // ======================
+    window.addEventListener('load', () => {
+      const resultParam = getUrlParam('result');
+      if (resultParam) {
+        const data = decodeData(resultParam);
+        if (data) {
+          homePage.classList.add('hidden');
+          quizPage.classList.add('hidden');
+          resultsPage.classList.remove('hidden');
+          showResults(data);
+          return;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
